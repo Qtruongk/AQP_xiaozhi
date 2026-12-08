@@ -1,4 +1,3 @@
-#include "robo_eyes.h"
 #include "display.h"
 #include <esp_err.h>
 #include <esp_log.h>
@@ -38,7 +37,7 @@ bool Display::SetEmotion(const char* emotion) {
     return false;
 }
 
-void Display::SetChatMessage(const char* role, const char* content) { RoboEyes::SetChatVisible((content != nullptr && content[0] != '\0'));
+void Display::SetChatMessage(const char* role, const char* content) {
     ESP_LOGW(TAG, "Role:%s", role);
     ESP_LOGW(TAG, "     %s", content);
 }

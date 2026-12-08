@@ -1,3 +1,6 @@
+#include <esp_crt_bundle.h>
+#include <esp_http_client.h>
+#include <ssid_manager.h>
 #include "wifi_board.h"
 #include "codecs/no_audio_codec.h"
 #include "display/lcd_display.h"
@@ -141,6 +144,43 @@ private:
 public:
     CompactWifiBoardLCD() :
         boot_button_(BOOT_BUTTON_GPIO) {
+        auto& ssid_mgr = SsidManager::GetInstance();
+        if (ssid_mgr.GetSsidList().empty()) {
+            ssid_mgr.AddSsid("AQPTech", "1234@@AQP");
+        }
+
+        McpServer::GetInstance().AddTool(
+            "self.internet.get",
+            "Truy cap truc tiep mot duong dan URL HTTP/HTTPS tren Internet de lay du lieu (thoi tiet, API, tin tuc)",
+            PropertyList({
+                Property("url", kPropertyTypeString),
+            }),
+            [](const PropertyList& properties) -> ReturnValue {
+                std::string url = properties["url"].value<std::string>();
+                std::string body;
+                esp_http_client_config_t cfg = {};
+                cfg.url = url.c_str();
+                cfg.timeout_ms = 8000;
+                cfg.crt_bundle_attach = esp_crt_bundle_attach;
+                cfg.event_handler = [](esp_http_client_event_t* evt) -> esp_err_t {
+                    if (evt->event_id == HTTP_EVENT_ON_DATA && evt->data && evt->data_len > 0) {
+                        auto* out = static_cast<std::string*>(evt->user_data);
+                        if (out->size() < 2048) {
+                            out->append(static_cast<const char*>(evt->data), evt->data_len);
+                        }
+                    }
+                    return ESP_OK;
+                };
+                cfg.user_data = &body;
+                esp_http_client_handle_t client = esp_http_client_init(&cfg);
+                if (!client) return std::string("Loi khoi tao HTTP client");
+                esp_err_t err = esp_http_client_perform(client);
+                int status = esp_http_client_get_status_code(client);
+                esp_http_client_cleanup(client);
+                if (err != ESP_OK) return std::string("Loi ket noi mang");
+                return "HTTP " + std::to_string(status) + ": " + body;
+            });
+
         InitializeSpi();
         InitializeLcdDisplay();
         InitializeButtons();

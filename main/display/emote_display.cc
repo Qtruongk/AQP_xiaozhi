@@ -1,4 +1,3 @@
-#include "robo_eyes.h"
 #include "emote_display.h"
 
 // Standard C++ headers
@@ -200,7 +199,7 @@ bool EmoteDisplay::SetEmotion(const char* const emotion) {
     return true;
 }
 
-void EmoteDisplay::SetChatMessage(const char* const role, const char* const content) { RoboEyes::SetChatVisible((content != nullptr && content[0] != '\0'));
+void EmoteDisplay::SetChatMessage(const char* const role, const char* const content) {
     ESP_LOGI(TAG, "SetChatMessage: %s, %s", role, content);
     if (emote_handle_ && content && strlen(content) > 0) {
         if ((std::strcmp(role, "system") == 0) && std::strstr(content, "xiaozhi.me")) {

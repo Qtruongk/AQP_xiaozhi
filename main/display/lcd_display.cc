@@ -1,4 +1,3 @@
-#include "robo_eyes.h"
 #include "lcd_display.h"
 #include "assets/lang_config.h"
 #include "gif/lvgl_gif.h"
@@ -562,7 +561,7 @@ void LcdDisplay::SetupUI() {
 #else
 #define MAX_MESSAGES 20
 #endif
-void LcdDisplay::SetChatMessage(const char* role, const char* content) { RoboEyes::SetChatVisible((content != nullptr && content[0] != '\0'));
+void LcdDisplay::SetChatMessage(const char* role, const char* content) {
     if (!setup_ui_called_) {
         ESP_LOGW(TAG, "SetChatMessage('%s', '%s') called before SetupUI() - message will be lost!",
                  role, content);

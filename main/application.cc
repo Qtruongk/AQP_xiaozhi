@@ -1,4 +1,3 @@
-#include "display/robo_eyes.h"
 #include "application.h"
 #include "assets.h"
 #include "assets/lang_config.h"
@@ -482,7 +481,7 @@ void Application::CheckAssetsVersion() {
     // uses one this call fails, logs two errors and leaves whatever face was already up.
     // Fall back to an emotion all three packs do declare.
     if (!display->SetEmotion("robot_2")) {
-        display->SetEmotion("neutral"); RoboEyes::SetEmotion("neutral");
+        display->SetEmotion("neutral");
     }
 }
 
@@ -800,7 +799,7 @@ void Application::Alert(const char* status, const char* message, const char* emo
     ESP_LOGW(TAG, "Alert [%s] %s: %s", emotion, status, message);
     auto display = Board::GetInstance().GetDisplay();
     display->SetStatus(status);
-    display->SetEmotion(emotion); RoboEyes::SetEmotion(emotion);
+    display->SetEmotion(emotion);
     display->SetChatMessage("system", message);
     if (!sound.empty()) {
         audio_service_.PlaySound(sound);
@@ -812,7 +811,7 @@ void Application::DismissAlert() {
     if (GetDeviceState() == kDeviceStateIdle) {
         auto display = Board::GetInstance().GetDisplay();
         display->SetStatus(Lang::Strings::STANDBY);
-        display->SetEmotion("neutral"); RoboEyes::SetEmotion("neutral");
+        display->SetEmotion("neutral");
         display->SetChatMessage("system", "");
     }
 }
@@ -1060,7 +1059,6 @@ void Application::HandleStateChangedEvent() {
                 display->SetStatus(Lang::Strings::STANDBY);
                 display->ClearChatMessages();  // Clear messages first
                 display->SetEmotion(
-                    "neutral"); RoboEyes::SetEmotion(
                     "neutral");  // Then set emotion (wechat mode checks child count)
             }
             audio_service_.EnableVoiceProcessing(false);
@@ -1068,12 +1066,12 @@ void Application::HandleStateChangedEvent() {
             break;
         case kDeviceStateConnecting:
             display->SetStatus(Lang::Strings::CONNECTING);
-            display->SetEmotion("neutral"); RoboEyes::SetEmotion("neutral");
+            display->SetEmotion("neutral");
             display->SetChatMessage("system", "");
             break;
         case kDeviceStateListening:
             display->SetStatus(Lang::Strings::LISTENING);
-            display->SetEmotion("neutral"); RoboEyes::SetEmotion("neutral");
+            display->SetEmotion("neutral");
 
             // Make sure the audio processor is running
             if (play_popup_on_listening_ || !audio_service_.IsAudioProcessorRunning()) {
