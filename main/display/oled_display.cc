@@ -1,3 +1,4 @@
+#include "robo_eyes.h"
 #include "oled_display.h"
 #include "assets/lang_config.h"
 #include "lvgl_font.h"
@@ -100,6 +101,7 @@ void OledDisplay::SetupUI() {
     } else {
         SetupUI_128x32();
     }
+    RoboEyes::Init(lv_scr_act());
 }
 
 OledDisplay::~OledDisplay() {
@@ -146,7 +148,7 @@ bool OledDisplay::Lock(int timeout_ms) { return lvgl_port_lock(timeout_ms); }
 
 void OledDisplay::Unlock() { lvgl_port_unlock(); }
 
-void OledDisplay::SetChatMessage(const char* role, const char* content) {
+void OledDisplay::SetChatMessage(const char* role, const char* content) { RoboEyes::SetChatVisible((content != nullptr && content[0] != '\0'));
     DisplayLockGuard lock(this);
     if (chat_message_label_ == nullptr) {
         return;
